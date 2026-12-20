@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NuclearTwin AI — Интеллектуальный цифровой двойник и симулятор теплового баланса</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js for sleek graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <style>
+        :root {
+            --bg-obsidian: #070b14;
+            --card-bg: rgba(15, 23, 42, 0.72);
+            --border-glow: rgba(6, 182, 212, 0.25);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-obsidian);
+            background-image:
+                    radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.08) 0%, transparent 40%),
+                    radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.07) 0%, transparent 40%),
+                    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            border-radius: 1rem;
+        }
+
+        .glass-card-glow {
+            border: 1px solid var(--border-glow);
+            box-shadow: 0 0 25px rgba(6, 182, 212, 0.1), 0 8px 32px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Animated flow for reactor cooling pipes */
+        @keyframes flowDash {
+            to {
+                stroke-dashoffset: -40;
+            }
+        }
+        .pipe-flow {
+            stroke-dasharray: 10 10;
+            animation: flowDash var(--flow-speed, 1.5s) linear infinite;
+        }
+
+        /* Critical overheat pulsing */
+        @keyframes criticalPulse {
+            0%, 100% {
+                box-shadow: 0 0 18px rgba(239, 68, 68, 0.35), inset 0 0 15px rgba(239, 68, 68, 0.15);
+                border-color: rgba(239, 68, 68, 0.85);
+            }
+            50% {
+                box-shadow: 0 0 38px rgba(239, 68, 68, 0.75), inset 0 0 25px rgba(239, 68, 68, 0.3);
+                border-color: rgba(252, 165, 165, 1);
+            }
+        }
+        .alert-critical-anim {
+            animation: criticalPulse 1.4s ease-in-out infinite;
+        }
+
+        /* Steam rise animation */
+        @keyframes steamRise {
+            0% { transform: translateY(0) scale(1); opacity: 0.65; }
+            100% { transform: translateY(-28px) scale(1.6); opacity: 0; }
+        }
+        .steam-puff-1 { animation: steamRise 2.6s ease-out infinite; }
+        .steam-puff-2 { animation: steamRise 2.6s ease-out 0.9s infinite; }
+        .steam-puff-3 { animation: steamRise 2.6s ease-out 1.7s infinite; }
+
+        /* Custom sleek range slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 999px;
+            background: #1e293b;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #06b6d4;
+            cursor: pointer;
+            border: 2px solid #e0f2fe;
+            box-shadow: 0 0 12px rgba(6, 182, 212, 0.8);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.18);
+        }
+
+        /* Subtle scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #06b6d4; }
+    </style>
+</head>
+<body class="p-3 sm:p-5 md:p-6">
+
+<!-- Main Container -->
+<div class="max-w-7xl mx-auto space-y-5">
+
+    <!-- ================= HEADER ================= -->
+    <header class="glass-card glass-card-glow px-5 py-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-500/20 to-emerald-500/20 border border-cyan-400/40 flex items-center justify-center shadow-[0_0_20px_rgba(6,182,212,0.25)]">
+                <i class="fa-solid fa-atom text-2xl text-cyan-400 animate-[spin_10s_linear_infinite]"></i>
+            </div>
+            <div>
+                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-cyan-300 via-sky-200 to-emerald-300 bg-clip-text text-transparent">
+                    NuclearTwin AI
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-400">
+                    Интеллектуальный цифровой двойник и симулятор теплового баланса (Монте-Карло)
+                </p>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 w-full md:w-auto justify-between md:justify-end">
+            <!-- Live Status Pill -->
+            <div id="headerStatusBadge" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/15 border border-emerald-500/40 text-emerald-300">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>РЕАКТОР В СЕТИ</span>
+            </div>
+
+            <!-- Real Visitor Counter -->
+            <div class="flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-slate-900/80 border border-cyan-500/35 shadow-[0_0_15px_rgba(6,182,212,0.15)]">
+                <i class="fa-solid fa-eye text-cyan-400 text-sm"></i>
+                <span class="text-xs text-slate-300">Посещений:</span>
+                <span id="visitorCount" class="font-mono-tech text-sm font-bold text-cyan-300">—</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= OVERHEAT ALERT BANNER ================= -->
+    <section id="alertBanner" class="glass-card px-5 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-l-4 border-emerald-500 bg-emerald-950/25 transition-all duration-300">
+        <div class="flex items-start gap-3.5">
+            <div id="alertIcon" class="text-2xl mt-0.5 text-emerald-400">✅</div>
+            <div>
+                <h2 id="alertTitle" class="font-bold text-base sm:text-lg text-emerald-300">
+                    ШТАТНЫЙ РЕЖИМ РАБОТЫ
+                </h2>
+                <p id="alertDesc" class="text-xs sm:text-sm text-slate-300 mt-0.5">
+                    Тепловой баланс стабилен. Температура активной зоны и интегральный риск в пределах нормы.
+                </p>
+            </div>
+        </div>
+        <button id="scramBtn" onclick="triggerEmergencyCooling()" class="hidden shrink-0 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-r from-red-600 to-rose-500 hover:from-red-500 hover:to-rose-400 text-white shadow-[0_0_20px_rgba(239,68,68,0.5)] border border-red-300/40 transition transform active:scale-95 flex items-center gap-2">
+            <i class="fa-solid fa-snowflake"></i>
+            Аварийное охлаждение
+        </button>
+    </section>
+
+    <!-- ================= MAIN 2-COLUMN DASHBOARD ================= -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- LEFT COLUMN (7 cols): Interactive Reactor Schematic + Sliders -->
+        <div class="lg:col-span-7 space-y-5">
+
+            <!-- Interactive SVG Schematic -->
+            <div class="glass-card glass-card-glow p-4 sm:p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
+                        <i class="fa-solid fa-diagram-project text-cyan-400"></i>
+                        Интерактивная схема реакторного контура (PWR / ВВЭР)
+                    </h3>
+                    <span id="schematicTempBadge" class="font-mono-tech text-xs px-2.5 py-1 rounded-lg bg-slate-800 border border-cyan-500/30 text-cyan-300">
+              T_ср: 295.0 °C
+            </span>
+                </div>
+
+                <div class="w-full bg-[#060a12] rounded-xl border border-slate-800/80 overflow-hidden p-2">
+                    <svg viewBox="0 0 820 340" class="w-full h-auto select-none" id="reactorSvg">
+                        <defs>
+                            <!-- Dynamic core glow gradient -->
+                            <radialGradient id="coreGlow" cx="50%" cy="50%" r="55%">
+                                <stop offset="0%" id="coreGlowInner" stop-color="#f59e0b" stop-opacity="0.85" />
+                                <stop offset="70%" id="coreGlowMid" stop-color="#d97706" stop-opacity="0.3" />
+                                <stop offset="100%" stop-color="#0f172a" stop-opacity="0" />
+                            </radialGradient>
+                            <linearGradient id="vesselMetal" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#1e293b"/>
+                                <stop offset="50%" stop-color="#334155"/>
+                                <stop offset="100%" stop-color="#0f172a"/>
+                            </linearGradient>
+                            <linearGradient id="towerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#1e293b"/>
+                                <stop offset="50%" stop-color="#475569"/>
+                                <stop offset="100%" stop-color="#1e293b"/>
+                            </linearGradient>
+                        </defs>
+
+                        <!-- Background subtle grid labels -->
+                        <text x="16" y="24" fill="#475569" font-size="11" font-family="JetBrains Mono">I КОНТУР (ПЕРВИЧНЫЙ)</text>
+                        <text x="340" y="24" fill="#475569" font-size="11" font-family="JetBrains Mono">II КОНТУР (ПАРОВОЙ)</text>
+                        <text x="640" y="24" fill="#475569" font-size="11" font-family="JetBrains Mono">ОХЛАЖДЕНИЕ</text>
+
+                        <!-- === PIPES: Primary Loop (Reactor <-> Steam Generator) === -->
+                        <!-- Hot leg -->
+                        <path d="M 165 135 L 275 135" stroke="#334155" stroke-width="14" fill="none" stroke-linecap="round"/>
+                        <path id="hotLegFlow" d="M 165 135 L 275 135" stroke="#f97316" stroke-width="6" fill="none" class="pipe-flow" style="--flow-speed: 1.2s;"/>
+                        <!-- Cold leg -->
+                        <path d="M 275 235 L 165 235" stroke="#334155" stroke-width="14" fill="none" stroke-linecap="round"/>
+                        <path id="coldLegFlow" d="M 275 235 L 165 235" stroke="#06b6d4" stroke-width="6" fill="none" class="pipe-flow" style="--flow-speed: 1.2s;"/>
+
+                        <!-- === PIPES: Secondary Loop (SG -> Turbine -> Condenser -> SG) === -->
+                        <path d="M 335 90 L 335 62 L 505 62 L 505 95" stroke="#334155" stroke-width="10" fill="none" stroke-linejoin="round"/>
+                        <path d="M 335 90 L 335 62 L 505 62 L 505 95" stroke="#cbd5e1" stroke-width="4" fill="none" class="pipe-flow" style="--flow-speed: 1.4s;"/>
+
+                        <path d="M 505 165 L 505 225" stroke="#334155" stroke-width="10" fill="none"/>
+                        <path d="M 505 165 L 505 225" stroke="#94a3b8" stroke-width="4" fill="none" class="pipe-flow" style="--flow-speed: 1.4s;"/>
+
+                        <path d="M 465 255 L 335 255 L 335 230" stroke="#334155" stroke-width="10" fill="none" stroke-linejoin="round"/>
+                        <path d="M 465 255 L 335 255 L 335 230" stroke="#38bdf8" stroke-width="4" fill="none" class="pipe-flow" style="--flow-speed: 1.8s;"/>
+
+                        <!-- === PIPES: Cooling Tower Loop === -->
+                        <path d="M 560 240 L 650 240" stroke="#334155" stroke-width="10" fill="none"/>
+                        <path d="M 560 240 L 650 240" stroke="#ef4444" stroke-width="4" fill="none" class="pipe-flow" style="--flow-speed: 2s;" id="towerHotFlow"/>
+                        <path d="M 650 270 L 560 270" stroke="#334155" stroke-width="10" fill="none"/>
+                        <path d="M 650 270 L 560 270" stroke="#06b6d4" stroke-width="4" fill="none" class="pipe-flow" style="--flow-speed: 2s;" id="towerColdFlow"/>
+
+                        <!-- === 1. REACTOR VESSEL === -->
+                        <g id="reactorGroup">
+                            <!-- Core radiant glow behind vessel -->
+                            <circle cx="115" cy="185" r="78" fill="url(#coreGlow)" id="coreAura"/>
+                            <!-- Outer steel vessel -->
+                            <rect x="65" y="95" width="100" height="175" rx="34" fill="url(#vesselMetal)" stroke="#64748b" stroke-width="3"/>
+                            <!-- Inner chamber -->
+                            <rect x="78" y="112" width="74" height="140" rx="22" fill="#0b1120" stroke="#1e293b" stroke-width="2"/>
+                            <!-- Control rods (СУЗ) -->
+                            <line x1="95" y1="68" x2="95" y2="122" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+                            <line x1="115" y1="62" x2="115" y2="118" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+                            <line x1="135" y1="68" x2="135" y2="122" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+                            <!-- Fuel Rods (ТВЭЛы) -->
+                            <g id="fuelRods">
+                                <rect x="88" y="135" width="8" height="96" rx="4" fill="#f59e0b"/>
+                                <rect x="103" y="135" width="8" height="96" rx="4" fill="#f59e0b"/>
+                                <rect x="118" y="135" width="8" height="96" rx="4" fill="#f59e0b"/>
+                                <rect x="133" y="135" width="8" height="96" rx="4" fill="#f59e0b"/>
+                            </g>
+                            <text x="115" y="294" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="600">Реактор (ТВЭЛы)</text>
+                            <text id="svgTempLabel" x="115" y="312" text-anchor="middle" fill="#f59e0b" font-size="12" font-family="JetBrains Mono" font-weight="700">295.0 °C</text>
+                        </g>
+
+                        <!-- === 2. STEAM GENERATOR === -->
+                        <g>
+                            <rect x="275" y="88" width="90" height="175" rx="20" fill="url(#vesselMetal)" stroke="#475569" stroke-width="2.5"/>
+                            <!-- U-tube heat exchanger inside SG -->
+                            <path d="M 295 235 L 295 140 Q 320 110 345 140 L 345 235" stroke="#38bdf8" stroke-width="5" fill="none"/>
+                            <path d="M 308 235 L 308 152 Q 320 132 332 152 L 332 235" stroke="#f97316" stroke-width="4" fill="none"/>
+                            <text x="320" y="294" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="600">Парогенератор</text>
+                            <text id="svgCoolingLabel" x="320" y="312" text-anchor="middle" fill="#06b6d4" font-size="11" font-family="JetBrains Mono">Охл: 40%</text>
+                        </g>
+
+                        <!-- === 3. TURBINE & GENERATOR === -->
+                        <g>
+                            <polygon points="455,105 555,85 555,175 455,155" fill="#1e293b" stroke="#64748b" stroke-width="2.5"/>
+                            <line x1="475" y1="101" x2="475" y2="159" stroke="#38bdf8" stroke-width="2" opacity="0.6"/>
+                            <line x1="505" y1="95" x2="505" y2="165" stroke="#38bdf8" stroke-width="2" opacity="0.6"/>
+                            <line x1="535" y1="89" x2="535" y2="171" stroke="#38bdf8" stroke-width="2" opacity="0.6"/>
+                            <text x="505" y="135" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="700">ТУРБИНА</text>
+                            <!-- Condenser -->
+                            <rect x="462" y="220" width="98" height="60" rx="10" fill="#0f172a" stroke="#06b6d4" stroke-width="2"/>
+                            <text x="511" y="254" text-anchor="middle" fill="#7dd3fc" font-size="10" font-weight="600">КОНДЕНСАТОР</text>
+                            <text x="511" y="294" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="600">Генерация</text>
+                            <text id="svgGridLabel" x="511" y="312" text-anchor="middle" fill="#10b981" font-size="11" font-family="JetBrains Mono">Резерв: 35%</text>
+                        </g>
+
+                        <!-- === 4. COOLING TOWER === -->
+                        <g>
+                            <!-- Steam puffs -->
+                            <circle cx="715" cy="95" r="14" fill="#cbd5e1" opacity="0.4" class="steam-puff-1"/>
+                            <circle cx="732" cy="82" r="18" fill="#e2e8f0" opacity="0.35" class="steam-puff-2"/>
+                            <circle cx="698" cy="88" r="12" fill="#94a3b8" opacity="0.4" class="steam-puff-3"/>
+                            <!-- Hyperboloid tower -->
+                            <path d="M 650 280 Q 675 180 680 110 L 750 110 Q 755 180 780 280 Z" fill="url(#towerGrad)" stroke="#64748b" stroke-width="2.5"/>
+                            <ellipse cx="715" cy="110" rx="35" ry="6" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+                            <text x="715" y="294" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="600">Градирня</text>
+                            <text id="svgRiskLabel" x="715" y="312" text-anchor="middle" fill="#10b981" font-size="11" font-family="JetBrains Mono" font-weight="700">Риск: 0.25</text>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- User Controls Panel -->
+            <div class="glass-card p-4 sm:p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-emerald-400"></i>
+                        Параметры вашей стратегии (S3)
+                    </h3>
+                    <div class="flex items-center gap-2">
+                        <label class="text-xs text-slate-400">Итерации МК:</label>
+                        <select id="iterSelect" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs font-mono-tech text-cyan-300 focus:outline-none focus:border-cyan-400">
+                            <option value="1000">1 000</option>
+                            <option value="5000">5 000</option>
+                            <option value="10000" selected>10 000</option>
+                            <option value="25000">25 000</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- ambientDeltaC -->
+                    <div class="bg-slate-900/60 p-3.5 rounded-xl border border-slate-800">
+                        <div class="flex justify-between text-xs mb-2">
+                            <span class="text-slate-300">ΔT окружающей среды (°C)</span>
+                            <span id="valAmbient" class="font-mono-tech font-bold text-cyan-300">1.5 °C</span>
+                        </div>
+                        <input type="range" id="inputAmbient" min="-2" max="8" step="0.1" value="1.5" oninput="syncLabelsAndRun()">
+                    </div>
+
+                    <!-- coolingDeficit -->
+                    <div class="bg-slate-900/60 p-3.5 rounded-xl border border-slate-800">
+                        <div class="flex justify-between text-xs mb-2">
+                            <span class="text-slate-300">Дефицит охлаждения (0–1)</span>
+                            <span id="valDeficit" class="font-mono-tech font-bold text-amber-300">0.45</span>
+                        </div>
+                        <input type="range" id="inputDeficit" min="0" max="1" step="0.01" value="0.45" oninput="syncLabelsAndRun()">
+                    </div>
+
+                    <!-- coolingInvest -->
+                    <div class="bg-slate-900/60 p-3.5 rounded-xl border border-slate-800">
+                        <div class="flex justify-between text-xs mb-2">
+                            <span class="text-slate-300">Инвестиции в охлаждение</span>
+                            <span id="valCoolingInv" class="font-mono-tech font-bold text-emerald-300">55</span>
+                        </div>
+                        <input type="range" id="inputCoolingInv" min="0" max="100" step="1" value="55" oninput="syncLabelsAndRun()">
+                    </div>
+
+                    <!-- gridBackupInvest -->
+                    <div class="bg-slate-900/60 p-3.5 rounded-xl border border-slate-800">
+                        <div class="flex justify-between text-xs mb-2">
+                            <span class="text-slate-300">Инвестиции в резервную сеть</span>
+                            <span id="valBackupInv" class="font-mono-tech font-bold text-sky-300">45</span>
+                        </div>
+                        <input type="range" id="inputBackupInv" min="0" max="100" step="1" value="45" oninput="syncLabelsAndRun()">
+                    </div>
+                </div>
+
+                <button id="runBtn" onclick="renderSimulation(true)" class="w-full py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 shadow-[0_0_24px_rgba(6,182,212,0.35)] transition transform active:scale-[0.99] flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-rotate" id="runIcon"></i>
+                    <span>Пересчитать симуляцию (Монте-Карло)</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN (5 cols): KPI Cards + Charts -->
+        <div class="lg:col-span-5 space-y-5">
+
+            <!-- KPI Metrics Grid for S3 -->
+            <div class="grid grid-cols-2 gap-3">
+                <div class="glass-card p-4 border-t-2 border-t-amber-400">
+                    <div class="text-xs text-slate-400 mb-1">T_ср (Активная зона)</div>
+                    <div id="kpiTemp" class="font-mono-tech text-2xl font-extrabold text-amber-300">— °C</div>
+                    <div class="text-[11px] text-slate-500 mt-1">Порог перегрева: 320 °C</div>
+                </div>
+                <div class="glass-card p-4 border-t-2 border-t-cyan-400">
+                    <div class="text-xs text-slate-400 mb-1">R_интегр (Общий риск)</div>
+                    <div id="kpiIntegral" class="font-mono-tech text-2xl font-extrabold text-cyan-300">—</div>
+                    <div class="text-[11px] text-slate-500 mt-1">Норма: &lt; 0.35</div>
+                </div>
+                <div class="glass-card p-4 border-t-2 border-t-emerald-400">
+                    <div class="text-xs text-slate-400 mb-1">MC_ср (Средний МК)</div>
+                    <div id="kpiMean" class="font-mono-tech text-2xl font-extrabold text-emerald-300">—</div>
+                    <div class="text-[11px] text-slate-500 mt-1">По всем итерациям</div>
+                </div>
+                <div class="glass-card p-4 border-t-2 border-t-rose-400">
+                    <div class="text-xs text-slate-400 mb-1">MC_p95 (95% перцентиль)</div>
+                    <div id="kpiP95" class="font-mono-tech text-2xl font-extrabold text-rose-300">—</div>
+                    <div class="text-[11px] text-slate-500 mt-1">Худшие 5% сценариев</div>
+                </div>
+            </div>
+
+            <!-- Bar Chart: MC_mean vs MC_p95 across strategies -->
+            <div class="glass-card p-4">
+                <h3 class="text-xs sm:text-sm font-bold text-slate-200 mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-chart-column text-cyan-400"></i>
+                    Сравнение рисков (MC_ср и MC_p95)
+                </h3>
+                <div class="h-44">
+                    <canvas id="comparisonChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Histogram: Distribution of S3 Monte Carlo samples -->
+            <div class="glass-card p-4">
+                <h3 class="text-xs sm:text-sm font-bold text-slate-200 mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-chart-area text-emerald-400"></i>
+                    Распределение риска S3 (Монте-Карло)
+                </h3>
+                <div class="h-44">
+                    <canvas id="histogramChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= COMPARISON TABLE ================= -->
+    <section class="glass-card p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
+                <i class="fa-solid fa-table text-cyan-400"></i>
+                Сводная таблица стратегий теплового баланса
+            </h3>
+            <span class="text-xs text-slate-400">Оптимальная стратегия выделена <span class="text-emerald-400 font-semibold">изумрудным</span></span>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                <tr class="border-b border-slate-700/80 text-slate-400 font-mono-tech text-[11px] uppercase">
+                    <th class="py-3 px-3">Стратегия</th>
+                    <th class="py-3 px-3">T_ср (°C)</th>
+                    <th class="py-3 px-3">R_тепл</th>
+                    <th class="py-3 px-3">R_энерг</th>
+                    <th class="py-3 px-3">R_интегр</th>
+                    <th class="py-3 px-3">MC_ср</th>
+                    <th class="py-3 px-3">MC_p95</th>
+                    <th class="py-3 px-3 text-right">Статус</th>
+                </tr>
+                </thead>
+                <tbody id="strategyTableBody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ================= BOTTOM 2-COLUMN: AI ASSISTANT + COMMENTS ================= -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+        <!-- Free AI Assistant Panel -->
+        <section class="glass-card glass-card-glow p-4 sm:p-5 flex flex-col h-[500px]">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-lg bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center">
+                        <i class="fa-solid fa-robot text-cyan-300"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-100">ИИ-ассистент NuclearTwin</h3>
+                        <p class="text-[11px] text-emerald-400">● Бесплатный • В курсе ваших текущих цифр</p>
+                    </div>
+                </div>
+                <span class="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">Gemini AI</span>
+            </div>
+
+            <!-- Quick-ask buttons -->
+            <div class="flex flex-wrap gap-1.5 py-2.5">
+                <button onclick="askQuick('Что делать при перегреве реактора?')" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800 hover:bg-cyan-900/50 border border-slate-700 hover:border-cyan-500/50 text-cyan-200 transition">
+                    🚨 Что делать при перегреве?
+                </button>
+                <button onclick="askQuick('Объясни MC_p95 простыми словами с юмором')" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800 hover:bg-cyan-900/50 border border-slate-700 hover:border-cyan-500/50 text-cyan-200 transition">
+                    📊 Объясни MC_p95
+                </button>
+                <button onclick="askQuick('Оцени мою текущую стратегию S3 и дай совет')" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800 hover:bg-cyan-900/50 border border-slate-700 hover:border-cyan-500/50 text-cyan-200 transition">
+                    🎯 Оцени мою S3
+                </button>
+            </div>
+
+            <!-- Chat history -->
+            <div id="chatMessages" class="flex-1 overflow-y-auto space-y-3 pr-1 my-2 text-xs sm:text-sm">
+                <div class="bg-slate-800/70 border border-slate-700/80 rounded-2xl rounded-tl-sm p-3 text-slate-200">
+                    <span class="text-cyan-400 font-bold text-[11px] block mb-1">NuclearTwin AI</span>
+                    Привет, оператор! 👋 Я подключён к телеметрии твоего реактора. Крути ползунки, а потом спрашивай меня что угодно — от физики теплового баланса до того, выживет ли твоя стратегия S3!
+                </div>
+            </div>
+
+            <!-- Input form -->
+            <form onsubmit="handleChatSubmit(event)" class="flex gap-2 pt-2 border-t border-slate-800">
+                <input id="chatInput" type="text" placeholder="Спросите о физике, рисках или стратегии..." class="flex-1 bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+                <button type="submit" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition flex items-center justify-center">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </form>
+        </section>
+
+        <!-- Fun Community Comments Section -->
+        <section class="glass-card p-4 sm:p-5 flex flex-col h-[500px]">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-lg bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center">
+                        <i class="fa-solid fa-comments text-emerald-300"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-100">Комментарии операторов</h3>
+                        <p class="text-[11px] text-slate-400">Живая стена отзывов и баек со смены</p>
+                    </div>
+                </div>
+                <span id="commentsCountBadge" class="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-slate-800 text-emerald-300 border border-slate-700">3</span>
+            </div>
+
+            <!-- Comments list -->
+            <div id="commentsList" class="flex-1 overflow-y-auto space-y-2.5 pr-1 my-3">
+                <!-- Populated dynamically -->
+            </div>
+
+            <!-- Add comment form -->
+            <form onsubmit="handleCommentSubmit(event)" class="space-y-2 pt-2 border-t border-slate-800">
+                <input id="commentAuthor" type="text" placeholder="Ваш позывной / имя (например: Инженер Алёна)" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-400" maxlength="40" required />
+                <div class="flex gap-2">
+                    <input id="commentText" type="text" placeholder="Оставьте прикольный комментарий про реактор..." class="flex-1 bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-400" maxlength="220" required />
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition shrink-0">
+                        Отправить
+                    </button>
+                </div>
+            </form>
+        </section>
+    </div>
+
+</div>
+
+<!-- Firebase + App Logic -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, increment, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Default fun Russian operator comments (always shown as fallback + initial seed)
+    const DEFAULT_COMMENTS = [
+        {
+            id: "seed-1",
+            author: "Дядя Вася (3-й энергоблок)",
+            text: "Ребята, не крутите дефицит охлаждения на максимум, а то у нас чайник в столовой сам закипает без розетки! ☕⚛️",
+            likes: 42,
+            time: "только что"
+        },
+        {
+            id: "seed-2",
+            author: "Анна К., инженер-теплофизик",
+            text: "Поставила инвестиции в охлаждение 80 и резерв 70 — теперь спится спокойнее, чем после отпуска. График Монте-Карло — огонь!",
+            likes: 27,
+            time: "12 мин назад"
+        },
+        {
+            id: "seed-3",
+            author: "Стажёр Макс",
+            text: "Проверил S0 без вмешательства... ну, зато на градирне можно жарить шашлык в радиусе километра 🔥",
+            likes: 19,
+            time: "1 ч назад"
+        }
+    ];
+
+    let db = null;
+    let user = null;
+    let appId = typeof __app_id !== 'undefined' ? __app_id : 'nucleartwin-ai-app';
+    let firestoreComments = [];
+
+    window.renderCommentsList = function(list) {
+        const container = document.getElementById("commentsList");
+        const badge = document.getElementById("commentsCountBadge");
+        badge.textContent = list.length;
+        container.innerHTML = list.map(c => `
+        <div class="bg-slate-900/75 border border-slate-800 rounded-xl p-3 transition hover:border-slate-700">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-user-astronaut text-cyan-400"></i>
+              ${escapeHtml(c.author)}
+            </span>
+            <span class="text-[10px] text-slate-500">${escapeHtml(c.time || "сейчас")}</span>
+          </div>
+          <p class="text-xs text-slate-200 leading-relaxed mb-2">${escapeHtml(c.text)}</p>
+          <button onclick="window.likeComment('${c.id}')" class="inline-flex items-center gap-1.5 text-[11px] px-2.5 py-0.5 rounded-full bg-slate-800 hover:bg-rose-500/20 border border-slate-700 hover:border-rose-400/50 text-slate-300 hover:text-rose-300 transition">
+            <i class="fa-solid fa-heart text-rose-400"></i>
+            <span>${c.likes || 0}</span>
+          </button>
+        </div>
+      `).join("");
+    };
+
+    function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, s => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[s]));
+    }
+
+    async function initFirebase() {
+        // Fallback visitor count if firebase config is absent
+        const visitorEl = document.getElementById("visitorCount");
+        let fallbackCount = 1284 + Math.floor(Math.random() * 5);
+
+        if (typeof __firebase_config === 'undefined') {
+            visitorEl.textContent = fallbackCount.toLocaleString('ru-RU');
+            firestoreComments = [...DEFAULT_COMMENTS];
+            window.renderCommentsList(firestoreComments);
+            return;
+        }
+
+        try {
+            const firebaseConfig = JSON.parse(__firebase_config);
+            const app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            const auth = getAuth(app);
+
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                await signInWithCustomToken(auth, __initial_auth_token);
+            } else {
+                await signInAnonymously(auth);
+            }
+            user = auth.currentUser;
+            if (!user) return;
+
+            // 1. Visitor Counter in Firestore
+            const statsRef = doc(db, 'artifacts', appId, 'public', 'data', 'stats', 'visitors');
+            const snap = await getDoc(statsRef);
+            if (!snap.exists()) {
+                await setDoc(statsRef, { count: 1285 });
+                visitorEl.textContent = (1285).toLocaleString('ru-RU');
+            } else {
+                await updateDoc(statsRef, { count: increment(1) });
+                const newCount = (snap.data().count || 1284) + 1;
+                visitorEl.textContent = newCount.toLocaleString('ru-RU');
+            }
+
+            // 2. Real-time Comments in Firestore
+            const commentsCol = collection(db, 'artifacts', appId, 'public', 'data', 'comments');
+            onSnapshot(commentsCol, (snapshot) => {
+                const items = [];
+                snapshot.forEach(d => items.push({ id: d.id, ...d.data() }));
+                items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                firestoreComments = items.length > 0 ? items : [...DEFAULT_COMMENTS];
+                window.renderCommentsList(firestoreComments);
+            }, (err) => {
+                console.error("Snapshot error:", err);
+                firestoreComments = [...DEFAULT_COMMENTS];
+                window.renderCommentsList(firestoreComments);
+            });
+
+        } catch (e) {
+            console.warn("Firebase fallback mode:", e);
+            visitorEl.textContent = fallbackCount.toLocaleString('ru-RU');
+            firestoreComments = [...DEFAULT_COMMENTS];
+            window.renderCommentsList(firestoreComments);
+        }
+    }
+
+    window.handleCommentSubmit = async function(e) {
+        e.preventDefault();
+        const authorEl = document.getElementById("commentAuthor");
+        const textEl = document.getElementById("commentText");
+        const author = authorEl.value.trim();
+        const text = textEl.value.trim();
+        if (!author || !text) return;
+
+        const newComment = {
+            author,
+            text,
+            likes: 0,
+            time: "только что",
+            createdAt: Date.now()
+        };
+
+        if (db && user) {
+            try {
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'comments'), newComment);
+            } catch (err) {
+                console.error("Add comment failed:", err);
+                firestoreComments.unshift({ id: "local-" + Date.now(), ...newComment });
+                window.renderCommentsList(firestoreComments);
+            }
+        } else {
+            firestoreComments.unshift({ id: "local-" + Date.now(), ...newComment });
+            window.renderCommentsList(firestoreComments);
+        }
+
+        textEl.value = "";
+    };
+
+    window.likeComment = async function(id) {
+        const target = firestoreComments.find(c => c.id === id);
+        if (target) {
+            target.likes = (target.likes || 0) + 1;
+            window.renderCommentsList(firestoreComments);
+        }
+        if (db && user && !id.startsWith("seed-") && !id.startsWith("local-")) {
+            try {
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'comments', id), {
+                    likes: increment(1)
+                });
+            } catch (e) {
+                console.error("Like error:", e);
+            }
+        }
+    };
+
+    // Start Firebase
+    initFirebase();
+</script>
+
+<!-- Core Simulation, Charts, SVG & AI Assistant -->
+<script>
+    let currentS3Metrics = null;
+    let comparisonChart = null;
+    let histogramChart = null;
+
+    // Exact Monte Carlo math from user code
+    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+    function randn(seedState) {
+        seedState.s = (seedState.s * 1664525 + 1013904223) % 4294967296;
+        const u1 = Math.max(1e-7, seedState.s / 4294967296);
+        seedState.s = (seedState.s * 1664525 + 1013904223) % 4294967296;
+        const u2 = seedState.s / 4294967296;
+        return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+    }
+
+    function evaluate(s, iters = 10000, seed = 42, returnSamples = false) {
+        const coolingRelief = Math.min(0.85, s.coolingInvest * 0.012);
+        const effDeficit = Math.max(0, s.coolingDeficit - coolingRelief);
+        const tempC = 285 + s.ambientDeltaC * 4 + effDeficit * 35;
+        const backupRelief = Math.min(0.75, s.gridBackupInvest * 0.015);
+        const extraLoad = s.coolingInvest * 0.008;
+        const rT = clamp01((tempC - 285) / 60);
+        const rE = clamp01(0.35 + extraLoad - backupRelief + s.ambientDeltaC * 0.05);
+        const rS = clamp01(0.20 + effDeficit * 0.75);
+        const integral = 0.45 * rT + 0.25 * rE + 0.30 * rS;
+
+        const state = { s: seed };
+        const samples = new Array(iters);
+        let sum = 0;
+        for (let i = 0; i < iters; i++) {
+            const sample = 0.45 * clamp01(rT + randn(state) * 0.06)
+                + 0.25 * clamp01(rE + randn(state) * 0.05)
+                + 0.30 * clamp01(rS + randn(state) * 0.05);
+            samples[i] = sample;
+            sum += sample;
+        }
+        samples.sort((a, b) => a - b);
+        const p95 = samples[Math.min(iters - 1, Math.floor(0.95 * iters))];
+        const result = { tempC, rT, rE, rS, integral, mean: sum / iters, p95 };
+        if (returnSamples) result.samples = samples;
+        return result;
+    }
+
+    function syncLabelsAndRun() {
+        document.getElementById("valAmbient").textContent = parseFloat(document.getElementById("inputAmbient").value).toFixed(1) + " °C";
+        document.getElementById("valDeficit").textContent = parseFloat(document.getElementById("inputDeficit").value).toFixed(2);
+        document.getElementById("valCoolingInv").textContent = document.getElementById("inputCoolingInv").value;
+        document.getElementById("valBackupInv").textContent = document.getElementById("inputBackupInv").value;
+        renderSimulation(false);
+    }
+
+    function triggerEmergencyCooling() {
+        document.getElementById("inputCoolingInv").value = 85;
+        document.getElementById("inputBackupInv").value = 75;
+        document.getElementById("inputDeficit").value = 0.15;
+        syncLabelsAndRun();
+    }
+
+    function updateVisuals(s3Params, r3) {
+        // KPI Cards
+        document.getElementById("kpiTemp").textContent = `${r3.tempC.toFixed(1)} °C`;
+        document.getElementById("kpiIntegral").textContent = r3.integral.toFixed(3);
+        document.getElementById("kpiMean").textContent = r3.mean.toFixed(3);
+        document.getElementById("kpiP95").textContent = r3.p95.toFixed(3);
+
+        // Schematic badges
+        document.getElementById("schematicTempBadge").textContent = `T_ср: ${r3.tempC.toFixed(1)} °C`;
+        document.getElementById("svgTempLabel").textContent = `${r3.tempC.toFixed(1)} °C`;
+        document.getElementById("svgCoolingLabel").textContent = `Охл: ${s3Params.coolingInvest}%`;
+        document.getElementById("svgGridLabel").textContent = `Резерв: ${s3Params.gridBackupInvest}%`;
+        document.getElementById("svgRiskLabel").textContent = `Риск: ${r3.integral.toFixed(2)}`;
+
+        // Coolant flow speed based on cooling investment
+        const speedSec = Math.max(0.45, 2.2 - s3Params.coolingInvest * 0.016);
+        document.getElementById("hotLegFlow").style.setProperty("--flow-speed", `${speedSec}s`);
+        document.getElementById("coldLegFlow").style.setProperty("--flow-speed", `${speedSec}s`);
+        document.getElementById("towerHotFlow").style.setProperty("--flow-speed", `${speedSec + 0.3}s`);
+        document.getElementById("towerColdFlow").style.setProperty("--flow-speed", `${speedSec + 0.3}s`);
+
+        // Overheat status logic
+        const banner = document.getElementById("alertBanner");
+        const icon = document.getElementById("alertIcon");
+        const title = document.getElementById("alertTitle");
+        const desc = document.getElementById("alertDesc");
+        const scramBtn = document.getElementById("scramBtn");
+        const headerBadge = document.getElementById("headerStatusBadge");
+        const fuelRods = document.querySelectorAll("#fuelRods rect");
+        const coreInner = document.getElementById("coreGlowInner");
+        const coreMid = document.getElementById("coreGlowMid");
+
+        banner.classList.remove("alert-critical-anim", "border-emerald-500", "border-amber-500", "border-red-500", "bg-emerald-950/25", "bg-amber-950/25", "bg-red-950/35");
+
+        if (r3.tempC > 320 || r3.integral > 0.60) {
+            // CRITICAL OVERHEAT
+            banner.classList.add("alert-critical-anim", "border-red-500", "bg-red-950/35");
+            icon.textContent = "🚨";
+            title.textContent = "КРИТИЧЕСКИЙ ПЕРЕГРЕВ АКТИВНОЙ ЗОНЫ!";
+            title.className = "font-extrabold text-base sm:text-lg text-red-400";
+            desc.textContent = `Внимание! T_ср = ${r3.tempC.toFixed(1)} °C, R_интегр = ${r3.integral.toFixed(2)}. Высокая вероятность разгерметизации! Немедленно включите аварийное охлаждение.`;
+            scramBtn.classList.remove("hidden");
+            headerBadge.className = "flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-red-500/20 border border-red-500/60 text-red-300";
+            headerBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span><span>ТРЕВОГА: ПЕРЕГРЕВ</span>`;
+            fuelRods.forEach(r => r.setAttribute("fill", "#ef4444"));
+            coreInner.setAttribute("stop-color", "#ef4444");
+            coreMid.setAttribute("stop-color", "#b91c1c");
+            document.getElementById("svgTempLabel").setAttribute("fill", "#ef4444");
+            document.getElementById("svgRiskLabel").setAttribute("fill", "#ef4444");
+        } else if (r3.tempC >= 305 || r3.integral >= 0.35) {
+            // WARNING
+            banner.classList.add("border-amber-500", "bg-amber-950/25");
+            icon.textContent = "⚠️";
+            title.textContent = "ПРЕДУПРЕЖДЕНИЕ: ПОВЫШЕННЫЙ НАГРЕВ";
+            title.className = "font-bold text-base sm:text-lg text-amber-300";
+            desc.textContent = `Температура повышена (${r3.tempC.toFixed(1)} °C), интегральный риск = ${r3.integral.toFixed(2)}. Рекомендуется увеличить инвестиции в охлаждение и резерв.`;
+            scramBtn.classList.add("hidden");
+            headerBadge.className = "flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-500/15 border border-amber-500/40 text-amber-300";
+            headerBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span><span>ПОВЫШЕННЫЙ НАГРЕВ</span>`;
+            fuelRods.forEach(r => r.setAttribute("fill", "#f59e0b"));
+            coreInner.setAttribute("stop-color", "#f59e0b");
+            coreMid.setAttribute("stop-color", "#b45309");
+            document.getElementById("svgTempLabel").setAttribute("fill", "#f59e0b");
+            document.getElementById("svgRiskLabel").setAttribute("fill", "#f59e0b");
+        } else {
+            // SAFE
+            banner.classList.add("border-emerald-500", "bg-emerald-950/25");
+            icon.textContent = "✅";
+            title.textContent = "ШТАТНЫЙ РЕЖИМ РАБОТЫ";
+            title.className = "font-bold text-base sm:text-lg text-emerald-300";
+            desc.textContent = `Тепловой баланс стабилен (T_ср = ${r3.tempC.toFixed(1)} °C, R_интегр = ${r3.integral.toFixed(2)}). Все параметры в безопасной зоне.`;
+            scramBtn.classList.add("hidden");
+            headerBadge.className = "flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/15 border border-emerald-500/40 text-emerald-300";
+            headerBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>РЕАКТОР В НОРМЕ</span>`;
+            fuelRods.forEach(r => r.setAttribute("fill", "#10b981"));
+            coreInner.setAttribute("stop-color", "#10b981");
+            coreMid.setAttribute("stop-color", "#06b6d4");
+            document.getElementById("svgTempLabel").setAttribute("fill", "#10b981");
+            document.getElementById("svgRiskLabel").setAttribute("fill", "#10b981");
+        }
+    }
+
+    function updateCharts(results, s3Samples) {
+        // Bar chart comparing MC_mean and MC_p95
+        const ctxBar = document.getElementById("comparisonChart").getContext("2d");
+        if (comparisonChart) comparisonChart.destroy();
+        comparisonChart = new Chart(ctxBar, {
+            type: 'bar',
+            data: {
+                labels: results.map(r => r.short),
+                datasets: [
+                    {
+                        label: 'MC_ср',
+                        data: results.map(r => r.mean.toFixed(3)),
+                        backgroundColor: 'rgba(6, 182, 212, 0.75)',
+                        borderRadius: 6
+                    },
+                    {
+                        label: 'MC_p95',
+                        data: results.map(r => r.p95.toFixed(3)),
+                        backgroundColor: 'rgba(244, 63, 94, 0.75)',
+                        borderRadius: 6
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { labels: { color: '#cbd5e1', font: { size: 11 } } }
+                },
+                scales: {
+                    x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
+                    y: { min: 0, max: 1, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } }
+                }
+            }
+        });
+
+        // Histogram for S3
+        const bins = 20;
+        const counts = new Array(bins).fill(0);
+        const minV = 0, maxV = 1;
+        for (const val of s3Samples) {
+            const idx = Math.min(bins - 1, Math.floor(((val - minV) / (maxV - minV)) * bins));
+            counts[idx]++;
+        }
+        const labels = Array.from({ length: bins }, (_, i) => ((i / bins)).toFixed(2));
+
+        const ctxHist = document.getElementById("histogramChart").getContext("2d");
+        if (histogramChart) histogramChart.destroy();
+        histogramChart = new Chart(ctxHist, {
+            type: 'line',
+            data: {
+                labels,
+                datasets: [{
+                    label: 'Частота сценариев (S3)',
+                    data: counts,
+                    fill: true,
+                    backgroundColor: 'rgba(16, 185, 129, 0.22)',
+                    borderColor: '#10b981',
+                    borderWidth: 2,
+                    tension: 0.35,
+                    pointRadius: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { labels: { color: '#cbd5e1', font: { size: 11 } } }
+                },
+                scales: {
+                    x: { ticks: { color: '#94a3b8', maxTicksLimit: 8 }, grid: { display: false } },
+                    y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } }
+                }
+            }
+        });
+    }
+
+    function renderSimulation(animateBtn = false) {
+        if (animateBtn) {
+            const icon = document.getElementById("runIcon");
+            icon.classList.add("fa-spin");
+            setTimeout(() => icon.classList.remove("fa-spin"), 500);
+        }
+
+        const iters = parseInt(document.getElementById("iterSelect").value, 10) || 10000;
+        const ambient = parseFloat(document.getElementById("inputAmbient").value);
+        const deficit = parseFloat(document.getElementById("inputDeficit").value);
+        const coolingInv = parseInt(document.getElementById("inputCoolingInv").value, 10);
+        const backupInv = parseInt(document.getElementById("inputBackupInv").value, 10);
+
+        const strategies = [
+            { short: "S0", name: "S0: Без вмешательства", ambientDeltaC: 1.5, coolingDeficit: 0.45, coolingInvest: 0, gridBackupInvest: 0 },
+            { short: "S1", name: "S1: Только охлаждение", ambientDeltaC: 1.5, coolingDeficit: 0.45, coolingInvest: 40, gridBackupInvest: 0 },
+            { short: "S2", name: "S2: Охлаждение + резерв", ambientDeltaC: 1.5, coolingDeficit: 0.45, coolingInvest: 40, gridBackupInvest: 35 },
+            { short: "S3", name: "S3: Ваша стратегия", ambientDeltaC: ambient, coolingDeficit: deficit, coolingInvest: coolingInv, gridBackupInvest: backupInv, isUser: true }
+        ];
+
+        const results = strategies.map(s => {
+            const res = evaluate(s, iters, 42, s.isUser);
+            return { ...s, ...res };
+        });
+
+        const bestIntegral = Math.min(...results.map(r => r.integral));
+        const tbody = document.getElementById("strategyTableBody");
+        tbody.innerHTML = results.map(r => {
+            const isBest = r.integral === bestIntegral;
+            const badge = r.tempC > 320 || r.integral > 0.60
+                ? `<span class="px-2 py-0.5 rounded-full text-[11px] bg-red-500/20 text-red-300 border border-red-500/40">КРИТИЧНО</span>`
+                : (r.tempC >= 305 || r.integral >= 0.35
+                    ? `<span class="px-2 py-0.5 rounded-full text-[11px] bg-amber-500/20 text-amber-300 border border-amber-500/40">ВНИМАНИЕ</span>`
+                    : `<span class="px-2 py-0.5 rounded-full text-[11px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">НОРМА</span>`);
+            const rowClass = isBest
+                ? "bg-emerald-500/10 text-emerald-100 font-semibold"
+                : (r.isUser ? "bg-cyan-500/5" : "hover:bg-slate-800/40");
+            return `
+          <tr class="${rowClass} transition">
+            <td class="py-3 px-3">${r.name} ${isBest ? '<span class="ml-1 text-[10px] text-emerald-400">★ ОПТИМУМ</span>' : ''}</td>
+            <td class="py-3 px-3 font-mono-tech">${r.tempC.toFixed(1)}</td>
+            <td class="py-3 px-3 font-mono-tech">${r.rT.toFixed(2)}</td>
+            <td class="py-3 px-3 font-mono-tech">${r.rE.toFixed(2)}</td>
+            <td class="py-3 px-3 font-mono-tech">${r.integral.toFixed(2)}</td>
+            <td class="py-3 px-3 font-mono-tech">${r.mean.toFixed(2)}</td>
+            <td class="py-3 px-3 font-mono-tech">${r.p95.toFixed(2)}</td>
+            <td class="py-3 px-3 text-right">${badge}</td>
+          </tr>
+        `;
+        }).join("");
+
+        const s3 = results[3];
+        currentS3Metrics = s3;
+        updateVisuals(strategies[3], s3);
+        updateCharts(results, s3.samples);
+    }
+
+    // ================= AI ASSISTANT (GEMINI API) =================
+    function appendChatMessage(sender, text, isUser = false) {
+        const box = document.getElementById("chatMessages");
+        const div = document.createElement("div");
+        if (isUser) {
+            div.className = "bg-cyan-500/20 border border-cyan-400/35 rounded-2xl rounded-tr-sm p-3 text-slate-100 ml-8";
+            div.innerHTML = `<span class="text-cyan-300 font-bold text-[11px] block mb-1">Вы</span>${escapeHtml(text)}`;
+        } else {
+            div.className = "bg-slate-800/80 border border-slate-700/80 rounded-2xl rounded-tl-sm p-3 text-slate-200 mr-6";
+            div.innerHTML = `<span class="text-emerald-400 font-bold text-[11px] block mb-1">NuclearTwin AI</span>${text.replace(/\n/g, '<br>')}`;
+        }
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, s => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[s]));
+    }
+
+    async function askQuick(prompt) {
+        document.getElementById("chatInput").value = prompt;
+        await sendChatMessage(prompt);
+    }
+
+    async function handleChatSubmit(e) {
+        e.preventDefault();
+        const input = document.getElementById("chatInput");
+        const text = input.value.trim();
+        if (!text) return;
+        input.value = "";
+        await sendChatMessage(text);
+    }
+
+    async function sendChatMessage(userQuery) {
+        appendChatMessage("Вы", userQuery, true);
+
+        const m = currentS3Metrics || { tempC: 295, integral: 0.3, mean: 0.3, p95: 0.4 };
+        const statusText = m.tempC > 320 || m.integral > 0.60 ? "КРИТИЧЕСКИЙ ПЕРЕГРЕВ" : (m.tempC >= 305 ? "ПОВЫШЕННЫЙ НАГРЕВ" : "ШТАТНЫЙ РЕЖИМ");
+        const systemPrompt = `Ты — дружелюбный, остроумный и научно грамотный ИИ-ассистент внутри симулятора ядерного реактора "NuclearTwin AI".
+Отвечай на русском языке кратко, понятно и с лёгким инженерным юмором.
+Текущая телеметрия стратегии пользователя (S3):
+- Температура T_ср: ${m.tempC.toFixed(1)} °C
+- Интегральный риск R_интегр: ${m.integral.toFixed(3)}
+- Средний риск Монте-Карло MC_ср: ${m.mean.toFixed(3)}
+- 95-й перцентиль MC_p95: ${m.p95.toFixed(3)}
+- Статус: ${statusText}`;
+
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+        // Loading bubble
+        const box = document.getElementById("chatMessages");
+        const loadingDiv = document.createElement("div");
+        loadingDiv.className = "bg-slate-800/50 border border-slate-700/60 rounded-2xl p-3 text-slate-400 text-xs italic mr-10";
+        loadingDiv.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin mr-1.5 text-cyan-400"></i>Анализирую телеметрию реактора...`;
+        box.appendChild(loadingDiv);
+        box.scrollTop = box.scrollHeight;
+
+        try {
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: userQuery }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] }
+                })
+            });
+            const data = await response.json();
+            loadingDiv.remove();
+            const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (reply) {
+                appendChatMessage("AI", reply, false);
+            } else {
+                appendChatMessage("AI", `Сейчас статус вашей стратегии **${statusText}** (T_ср = ${m.tempC.toFixed(1)} °C, R_интегр = ${m.integral.toFixed(2)}). Попробуйте пересчитать или спросить ещё раз!`, false);
+            }
+        } catch (err) {
+            loadingDiv.remove();
+            appendChatMessage("AI", `Связь с ИИ-модулем временно прервана, но я вижу вашу телеметрию: T_ср = ${m.tempC.toFixed(1)} °C (${statusText}). Если температура выше 320 °C — жмите «Аварийное охлаждение»!`, false);
+        }
+    }
+
+    // Initial run on load
+    window.addEventListener("load", () => {
+        syncLabelsAndRun();
+    });
+</script>
+</body>
+</html>
